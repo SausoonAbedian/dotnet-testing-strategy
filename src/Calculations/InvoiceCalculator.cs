@@ -16,8 +16,8 @@ public sealed class InvoiceCalculator(ITaxRateProvider taxRates)
         var errors = Validate(request, coupon);
         if (errors.Count > 0) throw new InvoiceValidationException(errors);
 
-        // R2: exact, no rounding needed (whole cents x whole quantities).
-        var gross = request.Lines.Sum(l => l.UnitPrice * l.Quantity);
+        // R2: exact (whole cents x whole quantities); RoundMoney only fixes the scale at 2 (bug 01).
+        var gross = DiscountRules.RoundMoney(request.Lines.Sum(l => l.UnitPrice * l.Quantity));
 
         // R3, R4, R5 in order, unrounded until the end (R7).
         var volume = request.Lines.Sum(l => l.UnitPrice * l.Quantity * DiscountRules.VolumeRate(l.Quantity));
@@ -46,6 +46,7 @@ public sealed class InvoiceCalculator(ITaxRateProvider taxRates)
             rate = taxRates.GetRate(request.Country)
                    ?? throw new InvoiceValidationException([new InvoiceError("R8c", $"no tax rate for country '{request.Country}'")]);
         }
+        rate = DiscountRules.NormalizeRate(rate);
         var tax = DiscountRules.RoundMoney(net * rate);
 
         return new InvoiceResult(gross, discount, capped, minimumNotMet, net, rate, tax, net + tax);

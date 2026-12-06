@@ -25,6 +25,12 @@ public static class DiscountRules
         _ => 0m,
     };
 
-    /// <summary>R7: 2 decimals, midpoint away from zero.</summary>
-    public static decimal RoundMoney(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
+    /// <summary>
+    /// R7: 2 decimals, midpoint away from zero. The result always has a scale of exactly 2 (3 becomes 3.00, not 3),
+    /// the same as a decimal(18,2) column returns it (bug 01 in docs/bugs-found.md).
+    /// </summary>
+    public static decimal RoundMoney(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero) + 0.00m;
+
+    /// <summary>A tax rate with a scale of exactly 4, the same as the decimal(5,4) column (bug 01).</summary>
+    public static decimal NormalizeRate(decimal rate) => Math.Round(rate, 4, MidpointRounding.AwayFromZero) + 0.0000m;
 }
