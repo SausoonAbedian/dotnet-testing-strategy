@@ -1,0 +1,23 @@
+# Only for trying the API by hand (dotnet run). The integration tests do not use this: they start their own
+# SQL Server with Testcontainers.
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Testing_Dev_Pass1"
+    ports:
+      - "14331:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Testing_Dev_Pass1 -Q 'SELECT 1' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  sql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sql:
+        condition: service_healthy
+    volumes:
+      - ./sql:/sql:ro
+    entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -S sql -U sa -P Testing_Dev_Pass1 -Q \"IF DB_ID('invoices') IS NULL CREATE DATABASE invoices\" && /opt/mssql-tools18/bin/sqlcmd -C -S sql -U sa -P Testing_Dev_Pass1 -d invoices -I -i /sql/schema.sql"]

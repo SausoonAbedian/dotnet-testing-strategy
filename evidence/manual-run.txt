@@ -1,0 +1,18 @@
+﻿POST /invoices/calculate
+{"gross":245.50,"discount":19.01,"discountCapped":false,"couponMinimumNotMet":false,"net":226.49,"taxRate":0.2000,"tax":45.30,"total":271.79}
+HTTP 200
+POST /invoices
+HTTP/1.1 201 Created
+Location: /invoices/1
+{"id":1,"invoice":{"gross":245.50,"discount":19.01,"discountCapped":false,"couponMinimumNotMet":false,"net":226.49,"taxRate":0.2000,"tax":45.30,"total":271.79}}
+GET /invoices/1
+{"id":1,"invoice":{"gross":245.50,"discount":19.01,"discountCapped":false,"couponMinimumNotMet":false,"net":226.49,"taxRate":0.2000,"tax":45.30,"total":271.79}}
+HTTP 200
+Row in SQL Server:
+id|tier|country|gross|discount|net|tax_rate|tax|total
+--|----|-------|-----|--------|---|--------|---|-----
+1|Silver|FR|245.50|19.01|226.49|.2000|45.30|271.79
+invoice_id|line_no|sku|unit_price|quantity
+----------|-------|---|----------|--------
+1|1|PAPER-A4|4.00|60
+1|2|PEN-BLUE|1.10|5
