@@ -26,6 +26,16 @@ An invoice request has:
   Codes are matched ignoring case and surrounding spaces: ` tenoff ` is `TENOFF`. An empty or blank code means
   no coupon.
 
+- R1h: the country is not two letters A-Z → rejected (case is ignored: `de` is `DE`).
+- R1i: a SKU that is empty or longer than 50 characters → rejected.
+- R1j: a unit price above 1,000,000.00 → rejected.
+
+R1h to R1j were added when writing `sql/schema.sql`: the columns (`char(2)`, `nvarchar(50)`, `decimal(18,2)`) have
+limits the first version of this spec did not state. Without them, an exempt customer with a three-letter country
+(accepted by R8b) or a long SKU would pass the calculator and fail at the INSERT with a server error, and a huge
+price could overflow `decimal(18,2)`. With R1j the largest possible gross is 100 lines x 10,000 x 1,000,000.00 =
+10^12, well inside the column.
+
 All problems in a request are reported together, not just the first one.
 
 ## R2 Gross
@@ -84,4 +94,4 @@ total. The volume, tier and coupon parts are not returned separately: rounded on
 add up to the discount, and an invoice whose lines don't add up is a support ticket. All money values have at most 2 decimal places, so
 they fit `decimal(18,2)` without the database rounding them again.
 
-Branch count: R1 7, R3 4, R4 3, R5 3, R6 2, R8 3, plus R7 midpoint: 23 branches.
+Branch count: R1 10, R3 4, R4 3, R5 3, R6 2, R8 3, plus R7 midpoint: 26 branches.

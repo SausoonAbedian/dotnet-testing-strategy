@@ -5,6 +5,8 @@ public sealed class InvoiceCalculator(ITaxRateProvider taxRates)
 {
     public const int MaxLines = 100;
     public const int MaxQuantity = 10_000;
+    public const int MaxSkuLength = 50;
+    public const decimal MaxUnitPrice = 1_000_000.00m;
     public static readonly IReadOnlySet<string> KnownCoupons = new HashSet<string>(StringComparer.Ordinal) { "TENOFF", "SPRING20" };
 
     /// <summary>Returns the invoice, or throws <see cref="InvoiceValidationException"/> listing every problem.</summary>
@@ -65,11 +67,16 @@ public sealed class InvoiceCalculator(ITaxRateProvider taxRates)
             var where = $"line {i + 1} ({line.Sku})";
             if (line.Quantity < 1) errors.Add(new("R1c", $"{where}: quantity {line.Quantity} must be at least 1"));
             if (line.Quantity > MaxQuantity) errors.Add(new("R1d", $"{where}: quantity {line.Quantity} is above {MaxQuantity}"));
+            if (string.IsNullOrEmpty(line.Sku) || line.Sku.Length > MaxSkuLength)
+                errors.Add(new("R1i", $"line {i + 1}: SKU must be 1 to {MaxSkuLength} characters"));
+            if (line.UnitPrice > MaxUnitPrice) errors.Add(new("R1j", $"{where}: unit price {line.UnitPrice} is above {MaxUnitPrice}"));
             if (line.UnitPrice < 0) errors.Add(new("R1e", $"{where}: unit price {line.UnitPrice} is negative"));
             if (line.UnitPrice * 100 != decimal.Truncate(line.UnitPrice * 100))
                 errors.Add(new("R1f", $"{where}: unit price {line.UnitPrice} is not a whole number of cents"));
         }
 
+        if (request.Country is not { Length: 2 } || !request.Country.All(char.IsAsciiLetter))
+            errors.Add(new("R1h", $"country '{request.Country}' must be a two-letter code"));
         if (coupon is not null && !KnownCoupons.Contains(coupon))
             errors.Add(new("R1g", $"unknown coupon code '{request.CouponCode}'"));
         return errors;

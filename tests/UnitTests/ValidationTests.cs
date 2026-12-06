@@ -18,6 +18,13 @@ public class ValidationTests
         { "R1f", A.Request(lines: [A.Line(unitPrice: 0.001m)]) },
         { "R1g", A.Request(coupon: "TENOF") },
         { "R1g", A.Request(coupon: "SPRING15") },
+        { "R1h", A.Request(country: "DEU") },
+        { "R1h", A.Request(country: "D") },
+        { "R1h", A.Request(country: "") },
+        { "R1h", A.Request(country: "D1") },
+        { "R1i", A.Request(lines: [A.Line(sku: "")]) },
+        { "R1i", A.Request(lines: [A.Line(sku: new string('X', 51))]) },
+        { "R1j", A.Request(lines: [A.Line(unitPrice: 1_000_000.01m)]) },
     };
 
     [Theory]
@@ -39,6 +46,9 @@ public class ValidationTests
         A.Request(coupon: "spring20"),
         A.Request(coupon: ""),                              // blank means no coupon
         A.Request(coupon: "   "),
+        A.Request(country: "de"),
+        A.Request(lines: [A.Line(sku: new string('X', 50))]),
+        A.Request(lines: [A.Line(unitPrice: 1_000_000.00m, quantity: 10_000)]),
     };
 
     [Theory]
