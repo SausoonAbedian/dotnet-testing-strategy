@@ -1,0 +1,6 @@
+﻿Test runs, 2026-12-07 01:15 local time. Wall time includes the test host start and, for
+integration tests, starting SQL Server in a container. 'Duration' is xUnit's own time for running the tests.
+run 1  UnitTests         wall   1.9 s  Passed!  - Failed:     0, Passed:    93, Skipped:     0, Total:    93, Duration: 113 ms - UnitTests.dll (net10.0)
+run 1  IntegrationTests  wall  10.1 s  Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 651 ms - IntegrationTests.dll (net10.0)
+run 2  UnitTests         wall   1.4 s  Passed!  - Failed:     0, Passed:    93, Skipped:     0, Total:    93, Duration: 108 ms - UnitTests.dll (net10.0)
+run 2  IntegrationTests  wall  10.0 s  Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 609 ms - IntegrationTests.dll (net10.0)

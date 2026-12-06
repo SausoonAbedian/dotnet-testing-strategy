@@ -1,0 +1,7 @@
+{
+  "stryker-config": {
+    "project": "Calculations.csproj",
+    "reporters": [ "html", "progress", "cleartext" ],
+    "thresholds": { "high": 90, "low": 75, "break": 0 }
+  }
+}

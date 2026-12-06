@@ -1,0 +1,4 @@
+﻿Coverage (Coverlet), measured separately for each test project:
+  UnitTests         on Calculations  line  95.8%   branch  98.2%
+  IntegrationTests  on Api           line 100.0%   branch  78.6%
+  IntegrationTests  on Calculations  line  92.7%   branch  76.8%
