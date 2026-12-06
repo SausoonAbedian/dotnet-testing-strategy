@@ -10,7 +10,8 @@ unit tests could not see: the database round trip and the HTTP host.
 ## Bug 01: the same invoice had different decimal scales from POST and from GET
 
 - **Found by:** integration test `Get_returns_what_post_returned`, the first time the integration tests ran against
-  SQL Server. POST returned `"taxRate":0.20`, GET returned `"taxRate":0.2000`.
+  SQL Server. The fix was committed first (`f3e94ec`); the integration tests that found it went into the next
+  commit (`dd5fc79`) together with the API, which is why that commit comes after the fix. POST returned `"taxRate":0.20`, GET returned `"taxRate":0.2000`.
 - **Cause:** .NET `decimal` keeps a scale, and the calculator returned whatever scale the arithmetic produced:
   `1.500 x 2 = 3.000`, a rate of `0.19`. SQL Server gives back `decimal(18,2)` and `decimal(5,4)` values with
   scales 2 and 4. Equal as numbers, different as JSON, so a client comparing or displaying values sees two

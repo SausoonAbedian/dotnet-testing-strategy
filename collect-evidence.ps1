@@ -7,13 +7,13 @@
   Tested in Windows PowerShell 5.1; written to run in PowerShell 7 too (untested).
 
 .EXAMPLE
-  .\collect-evidence.ps1                 # tests twice + coverage + Stryker (Stryker takes a few minutes)
+  .\collect-evidence.ps1                 # tests twice + coverage + Stryker (about 2 minutes, Stryker is about 1)
   .\collect-evidence.ps1 -SkipStryker
-  .\collect-evidence.ps1 -StrykerLabel rerun   # keeps the report as evidence\mutation-report-rerun.html
+  .\collect-evidence.ps1 -StrykerLabel rerun   # writes evidence\mutation-report-rerun.html instead of ...-latest.html
 #>
 param(
     [switch]$SkipStryker,
-    [string]$StrykerLabel = "first-run"
+    [string]$StrykerLabel = "latest"
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -26,6 +26,7 @@ function Invoke-Native([string]$exe, [string[]]$arguments) {
     return [pscustomobject]@{ Lines = $output; ExitCode = $LASTEXITCODE }
 }
 
+$null = Invoke-Native "dotnet" @("tool", "restore")   # Stryker is a local tool (dotnet-tools.json)
 $null = Invoke-Native "dotnet" @("build", "TestingStrategy.slnx", "-c", "Release", "-v", "q", "-nologo")
 $log = New-Object System.Collections.Generic.List[string]
 $log.Add("Test runs, $(Get-Date -Format 'yyyy-MM-dd HH:mm') local time. Wall time includes the test host start and, for")

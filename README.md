@@ -14,9 +14,10 @@ production.
 
 ## What this proves
 
-- **Spec first, provably.** `docs/rules.md` (26 branches) and all unit-test tables were committed red against a
-  stub before the calculator existed (commit `6bbd73c`). The implementation passed them on its first run
-  (`0bb4f01`).
+- **Spec first, provably.** `docs/rules.md` (23 branches at the time) and 66 unit tests were committed red
+  against a stub before the calculator existed (commit `6bbd73c`), and the implementation passed them on its
+  first run (`0bb4f01`). Rules R1h-R1j came later (`f30fbea`): their tests were run red before the validation
+  was written, but committed together with it. The regression and gap tests came after the code, as they have to.
 - **Each layer catches different mistakes.** The calculator's unit tests passed first time. Both real bugs showed
   up in the integration layer: one at the SQL Server round trip and one in the HTTP host. Neither is visible to
   a unit test.
@@ -101,13 +102,14 @@ left behind.
 
 **Integration tests** (`tests/IntegrationTests`): `WebApplicationFactory<Program>` hosts the API in memory against
 SQL Server 2022 from Testcontainers. One container per run (collection fixture), the real `sql/schema.sql`, and
-Respawn empties the tables before every test. A test that expects the first invoice to have id 1 proves the
-reset works in any order. The round-trip test compares every stored column with the API response.
+Respawn empties the tables before every test. A test that expects the first invoice to have id 1 checks that the
+reset (with reseed) happened, so no test depends on what an earlier one left behind. xUnit does not randomize
+test order, so this shows independence, not every possible order. The round-trip test compares every stored column with the API response.
 
 ## Bugs found while building: 2
 
-Both are logged in [docs/bugs-found.md](docs/bugs-found.md), each with its own commit and a named regression test
-that failed before the fix:
+Both are logged in [docs/bugs-found.md](docs/bugs-found.md), each named in a commit message and with a named
+regression test that failed before the fix:
 
 1. **The same invoice had different decimal scales from POST and GET** (`0.20` against `0.2000`). Found by the
    first integration run. Regression test: `Bug01_money_has_exactly_two_decimals_and_the_rate_four`.
@@ -134,8 +136,8 @@ From `evidence/coverage-summary.txt` (Coverlet, measured per test project):
   and are not missing tests.
 - The missing unit branch is a `null` country, which the API turns into `""` before it reaches the calculator.
 - Coverage says a line ran, not that a test would fail if it were wrong. The first mutation run proves the
-  point: with 98% branch coverage, a SPRING20 discount five times too big and empty error messages would both
-  have passed. Mutation testing found those; coverage did not.
+  point: with 98% branch coverage, a SPRING20 discount computed five times too big (hidden by the 30% cap in
+  every test that used it) and empty error messages would both have passed. Mutation testing found those; coverage did not.
 
 ## Mutation testing
 
@@ -156,6 +158,8 @@ Every survivor is explained in [docs/mutation-survivors.md](docs/mutation-surviv
   error messages
 
 Reports: `evidence/mutation-report-first-run.html` and `evidence/mutation-report-rerun.html` (open in a browser).
+The first-run report comes from the commits before `GapTests.cs` existed, so it cannot be reproduced from the
+latest commit. `collect-evidence.ps1` writes new reports as `mutation-report-latest.html` and leaves both alone.
 
 ## Trade-off
 
@@ -170,8 +174,10 @@ made the integration tests pass without SQL Server, and bug 01 would still be th
 
 ## For project 02
 
-`POST /invoices/calculate` and `src/Calculations` have no data-access types, so
-[dotnet-ci-cd-pipeline](https://github.com/SausoonAbedian/dotnet-ci-cd-pipeline) can copy them as they are.
+[dotnet-ci-cd-pipeline](https://github.com/SausoonAbedian/dotnet-ci-cd-pipeline) has its own, simpler
+`InvoiceCalculator` behind the same `POST /invoices/calculate` route (the tax rate comes in the request). The
+calculator and endpoint here have no data-access types, so project 02 could switch to them by copying; that has
+not been done.
 
 ## Where to look
 
