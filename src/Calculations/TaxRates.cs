@@ -18,5 +18,5 @@ public sealed class StaticTaxRates : ITaxRateProvider
         ["GB"] = 0.20m,
     };
 
-    public decimal? GetRate(string country) => throw new NotImplementedException();
+    public decimal? GetRate(string country) => Rates.TryGetValue(country, out var rate) ? rate : null;
 }

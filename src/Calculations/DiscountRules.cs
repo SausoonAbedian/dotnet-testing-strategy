@@ -9,11 +9,22 @@ public static class DiscountRules
     public const decimal Spring20Rate = 0.20m;
 
     /// <summary>R3: volume discount rate for one line's quantity.</summary>
-    public static decimal VolumeRate(int quantity) => throw new NotImplementedException();
+    public static decimal VolumeRate(int quantity) => quantity switch
+    {
+        >= 100 => 0.10m,
+        >= 50 => 0.05m,
+        >= 10 => 0.02m,
+        _ => 0m,
+    };
 
     /// <summary>R4: tier discount rate.</summary>
-    public static decimal TierRate(CustomerTier tier) => throw new NotImplementedException();
+    public static decimal TierRate(CustomerTier tier) => tier switch
+    {
+        CustomerTier.Gold => 0.05m,
+        CustomerTier.Silver => 0.03m,
+        _ => 0m,
+    };
 
     /// <summary>R7: 2 decimals, midpoint away from zero.</summary>
-    public static decimal RoundMoney(decimal amount) => throw new NotImplementedException();
+    public static decimal RoundMoney(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 }
