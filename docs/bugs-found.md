@@ -19,3 +19,19 @@ unit tests could not see: the database round trip and the HTTP host.
   4, matching the columns.
 - **Regression tests:** `RegressionTests.Bug01_money_has_exactly_two_decimals_and_the_rate_four` (unit, 4 cases)
   and `InvoiceApiTests.Get_returns_what_post_returned` (integration).
+
+## Bug 02: an unreadable request body gave 500 in Development and an empty 400 in Production
+
+- **Found by:** integration test for an unknown tier (`"tier": "Platinum"`), which expected 400 and got 500.
+  Reproduced against the real app with curl: Development 500, Production 400 with an empty body.
+- **Cause:** when minimal APIs cannot bind the JSON body they throw `BadHttpRequestException` in Development
+  (`RouteHandlerOptions.ThrowOnBadRequest` defaults to true there) and the exception handler turned it into a 500.
+  In Production they return a bare 400, so the client is never told what was wrong.
+- **Fix:** always throw on bad requests, and give the exception handler a `StatusCodeSelector` that uses the
+  exception's own status code. Every environment now returns 400 with problem details.
+- **Regression test:** `InvoiceApiTests.Bug02_unreadable_body_is_a_400_with_problem_details_in_every_environment`
+  (both environments). With the fix reverted it fails in both: 500 in Development, a 400 without a body in Production.
+
+## Count
+
+2 bugs, 2 named regression tests (plus the integration test that found bug 01).
